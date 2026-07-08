@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3대 운동 1RM 추정 및 루틴 인포그래픽 계산기</title>
+    <style>
+        :root {
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --border-color: #dfe6e9;
+            
+            --bench-color: #0984e3;
+            --bench-light: #e1f5fe;
+            --squat-color: #e17055;
+            --squat-light: #fbe9e7;
+            --dead-color: #00b894;
+            --dead-light: #e8f5e9;
+            
+            --strength-bar: #d63031;
+            --hyper-bar: #fdcb6e;
+            --endure-bar: #00b894;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            width: 100%;
+            max-width: 900px;
+            padding: 40px 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        header h1 {
+            font-size: 26px;
+            color: #2d3436;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 1RM 추정 섹션 스타일 */
+        .est-section {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 40px;
+            border: 1px dashed #b2bec3;
+        }
+
+        .est-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+        }
+
+        .est-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .est-inputs {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        .est-inputs div {
+            flex: 1;
+        }
+
+        .est-inputs label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: bold;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .est-inputs input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .est-result-box {
+            background: #f1f2f6;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .est-val {
+            font-size: 16px;
+            font-weight: 800;
+            color: #2d3436;
+        }
+
+        .btn-apply {
+            background: #2d3436;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-apply:hover { background: #000; }
+
+        /* 메인 입력 폼 인포그래픽 디자인 */
+        .input-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-card {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+        }
+
+        .input-card.bench::before { background-color: var(--bench-color); }
+        .input-card.squat::before { background-color: var(--squat-color); }
+        .input-card.dead::before { background-color: var(--dead-color); }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-field-wrapper {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .input-field-wrapper input {
+            width: 70%;
+            border: none;
+            background: transparent;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            outline: none;
+            text-align: right;
+        }
+
+        .input-field-wrapper span {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background: #ff4757;
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-submit:hover {
+            background: #ff6b81;
+        }
+
+        /* 인포그래픽 결과 화면 */
+        .results-container {
+            display: none;
+        }
+
+        .infographic-block {
+            margin-bottom: 40px;
+            background: #fdfdfd;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        .section-header {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            padding-left: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bench-header { border-left: 4px solid var(--bench-color); color: var(--bench-color); }
+        .squat-header { border-left: 4px solid var(--squat-color); color: var(--squat-color); }
+        .dead-header { border-left: 4px solid var(--dead-color); color: var(--dead-color); }
+
+        .header-badge {
+            font-size: 13px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .bench-badge { background: var(--bench-light); color: var(--bench-color); }
+        .squat-badge { background: var(--squat-light); color: var(--squat-color); }
+        .dead-badge { background: var(--dead-light); color: var(--dead-color); }
+
+        /* 인포그래픽 바 디자인 */
+        .info-row {
+            margin-bottom: 18px;
+        }
+
+        .info-label-group {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .info-purpose {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .info-reps {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .info-weight-percentage {
+            font-weight: 700;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 12px;
+            background-color: #eee;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+
+        .bg-strength { background-color: var(--strength-bar); }
+        .bg-hyper { background-color: var(--hyper-bar); }
+        .bg-endure { background-color: var(--endure-bar); }
+
+    </style>
+<!-- ═══ PWA (DataForge PWA 빌더) ═══ -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#e60000">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<!-- iOS 홈 화면 추가 대응 -->
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="3대 운동">
+<!-- 서비스 워커 등록 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+<!-- ═══════════════════════════════ -->
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🏋️‍♂️ 3대 운동 1RM 추정 및 루틴 대시보드</h1>
+        <p>수행 무게와 횟수로 1RM을 계산하고, 운동 목적별 최적의 중량 리포트를 실시간 확인하세요.</p>
+    </header>
+
+    <!-- [신규] 1RM 역추정 계산 대시보드 -->
+    <div class="est-section">
+        <div class="section-title">🔍 1RM 역추정 계산기 (무게와 횟수로 찾기)</div>
+        <div class="est-grid">
+            <!-- 벤치 추정 -->
+            <div class="est-card" style="border-top: 3px solid var(--bench-color);">
+                <span style="font-weight:bold; font-size:13px; color:var(--bench-color);">벤치프레스 추정</span>
+                <div class="est-inputs">
+                    <div>
+                        <label>무게(kg)</label>
+                        <input type="number" id="estBenchW" value="100" oninput="calcEst('Bench')">
+                    </div>
+                    <div>
+                        <label>횟수(Reps)</label>
+                        <input type="number" id="estBenchR" value="10" oninput="calcEst('Bench')">
+                    </div>
+                </div>
+                <div class="est-result-box">
+                    <span class="est-val" id="estBenchResult">예상: 133.3kg</span>
+                    <button class="btn-apply" onclick="applyEst('Bench')">적용</button>
+                </div>
+            </div>
+            
+            <!-- 스쿼트 추정 -->
+            <div class="est-card" style="border-top: 3px solid var(--squat-color);">
+                <span style="font-weight:bold; font-size:13px; color:var(--squat-color);">스쿼트 추정</span>
+                <div class="est-inputs">
+                    <div>
+                        <label>무게(kg)</label>
+                        <input type="number" id="estSquatW" value="140" oninput="calcEst('Squat')">
+                    </div>
+                    <div>
+                        <label>횟수(Reps)</label>
+                        <input type="number" id="estSquatR" value="5" oninput="calcEst('Squat')">
+                    </div>
+                </div>
+                <div class="est-result-box">
+                    <span class="est-val" id="estSquatResult">예상: 163.3kg</span>
+                    <button class="btn-apply" onclick="applyEst('Squat')">적용</button>
+                </div>
+            </div>
+
+            <!-- 데드리프트 추정 -->
+            <div class="est-card" style="border-top: 3px solid var(--dead-color);">
+                <span style="font-weight:bold; font-size:13px; color:var(--dead-color);">데드리프트 추정</span>
+                <div class="est-inputs">
+                    <div>
+                        <label>무게(kg)</label>
+                        <input type="number" id="estDeadW" value="150" oninput="calcEst('Dead')">
+                    </div>
+                    <div>
+                        <label>횟수(Reps)</label>
+                        <input type="number" id="estDeadR" value="5" oninput="calcEst('Dead')">
+                    </div>
+                </div>
+                <div class="est-result-box">
+                    <span class="est-val" id="estDeadResult">예상: 175.0kg</span>
+                    <button class="btn-apply" onclick="applyEst('Dead')">적용</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메인 타겟 설정 (최종 반영용 1RM) -->
+    <div class="section-title">🎯 최종 설정된 운동별 1RM (루틴 반영 데이터)</div>
+    <div class="input-section">
+        <div class="input-card bench">
+            <div class="card-title">🔵 BENCH PRESS 1RM</div>
+            <div class="input-field-wrapper">
+                <input type="number" id="benchInput" value="133.3" min="0">
+                <span>kg</span>
+            </div>
+        </div>
+        <div class="input-card squat">
+            <div class="card-title">🟠 SQUAT 1RM</div>
+            <div class="input-field-wrapper">
+                <input type="number" id="squatInput" value="163.3" min="0">
+                <span>kg</span>
+            </div>
+        </div>
+        <div class="input-card dead">
+            <div class="card-title">🟢 DEADLIFT 1RM</div>
+            <div class="input-field-wrapper">
+                <input type="number" id="deadInput" value="175" min="0">
+                <span>kg</span>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-submit" onclick="generateInfographic()">인포그래픽 루틴 리포트 보기</button>
+
+    <div id="resultsContainer" class="results-container">
+        <!-- 벤치프레스 인포그래픽 블록 -->
+        <div class="infographic-block">
+            <div class="section-header bench-header">
+                <span>Bench Press 루틴 설계</span>
+                <span class="header-badge bench-badge" id="bench1rmBadge">1RM: -- kg</span>
+            </div>
+            <div id="bench-info-area"></div>
+        </div>
+
+        <!-- 스쿼트 인포그래픽 블록 -->
+        <div class="infographic-block">
+            <div class="section-header squat-header">
+                <span>Squat 루틴 설계</span>
+                <span class="header-badge squat-badge" id="squat1rmBadge">1RM: -- kg</span>
+            </div>
+            <div id="squat-info-area"></div>
+        </div>
+
+        <!-- 데드리프트 인포그래픽 블록 -->
+        <div class="infographic-block">
+            <div class="section-header dead-header">
+                <span>Deadlift 루틴 설계</span>
+                <span class="header-badge dead-badge" id="dead1rmBadge">1RM: -- kg</span>
+            </div>
+            <div id="dead-info-area"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1RM 실시간 역추정 로직 (Epley 공식 기반)
+    function calcEst(type) {
+        const weight = parseFloat(document.getElementById(`est${type}W`).value) || 0;
+        const reps = parseFloat(document.getElementById(`est${type}R`).value) || 0;
+        const resultSpan = document.getElementById(`est${type}Result`);
+        
+        if (weight <= 0 || reps <= 0) {
+            resultSpan.innerText = "예상: 0kg";
+            return 0;
+        }
+        
+        // Epley 공식 계산
+        let estimated1RM = weight * (1 + (reps / 30));
+        resultSpan.innerText = `예상: ${estimated1RM.toFixed(1)}kg`;
+        return estimated1RM;
+    }
+
+    // 추정값을 아래 최종 입력 폼에 바인딩
+    function applyEst(type) {
+        const weight = parseFloat(document.getElementById(`est${type}W`).value) || 0;
+        const reps = parseFloat(document.getElementById(`est${type}R`).value) || 0;
+        
+        if (weight <= 0 || reps <= 0) {
+            alert("무게와 횟수를 올바르게 입력해주세요.");
+            return;
+        }
+        
+        let estimated1RM = weight * (1 + (reps / 30));
+        
+        // 메인 인풋 필드에 세팅
+        const inputId = type.toLowerCase() + "Input";
+        document.getElementById(inputId).value = estimated1RM.toFixed(1);
+        
+        // 바로 하단 리포트까지 동적 갱신 트리거
+        generateInfographic();
+    }
+
+    // 메인 리포트 생성 로직
+    function generateInfographic() {
+        const b1rm = parseFloat(document.getElementById('benchInput').value) || 0;
+        const s1rm = parseFloat(document.getElementById('squatInput').value) || 0;
+        const d1rm = parseFloat(document.getElementById('deadInput').value) || 0;
+
+        if (b1rm === 0 && s1rm === 0 && d1rm === 0) {
+            alert("최소 하나의 운동에 1RM 데이터가 등록되어 있어야 합니다.");
+            return;
+        }
+
+        // 배지 텍스트 갱신
+        document.getElementById('bench1rmBadge').innerText = `최종 1RM: ${b1rm} kg`;
+        document.getElementById('squat1rmBadge').innerText = `최종 1RM: ${s1rm} kg`;
+        document.getElementById('dead1rmBadge').innerText = `최종 1RM: ${d1rm} kg`;
+
+        const config = [
+            ["파워 / 최대 스트렝스", 90, "bg-strength", "3~5 Reps"],
+            ["스트렝스 & 근비대 케어", 85, "bg-strength", "5~6 Reps"],
+            ["근비대 볼륨 트레이닝", 80, "bg-hyper", "8 Reps"],
+            ["근비대 메인 타겟 루틴", 75, "bg-hyper", "10 Reps"],
+            ["근비대 & 고용량 펌핑", 70, "bg-hyper", "12 Reps"],
+            ["근지구력 및 컨디셔닝", 60, "bg-endure", "15+ Reps"]
+        ];
+
+        renderBlock('bench-info-area', b1rm, config);
+        renderBlock('squat-info-area', s1rm, config);
+        renderBlock('dead-info-area', d1rm, config);
+
+        document.getElementById('resultsContainer').style.display = 'block';
+
+        // 게이지 바 애니메이션 작동
+        setTimeout(() => {
+            const bars = document.querySelectorAll('.progress-bar');
+            bars.forEach(bar => {
+                const targetWidth = bar.getAttribute('data-width');
+                bar.style.width = targetWidth + '%';
+            });
+        }, 100);
+    }
+
+    function renderBlock(targetId, rmValue, config) {
+        const area = document.getElementById(targetId);
+        area.innerHTML = "";
+
+        if(rmValue === 0) {
+            area.innerHTML = "<div style='color:var(--text-muted); font-size:14px; text-align:center; padding:10px;'>입력된 데이터가 없습니다.</div>";
+            return;
+        }
+
+        config.forEach(item => {
+            const purpose = item[0];
+            const percent = item[1];
+            const barClass = item[2];
+            const reps = item[3];
+            const calculatedWeight = (rmValue * (percent / 100)).toFixed(1);
+
+            const rowHtml = `
+                <div class="info-row">
+                    <div class="info-label-group">
+                        <div>
+                            <span class="info-purpose">${purpose}</span>
+                            <span class="info-reps">(${reps})</span>
+                        </div>
+                        <div class="info-weight-percentage">
+                            <span style="color: #2d3436; font-size:15px; margin-right:5px;">${calculatedWeight}kg</span>
+                            <span style="color: var(--text-muted); font-size:12px;">${percent}%</span>
+                        </div>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-bar ${barClass}" data-width="${percent}"></div>
+                    </div>
+                </div>
+            `;
+            area.innerHTML += rowHtml;
+        });
+    }
+
+    // 초기 로딩 시 실시간 연동 실행을 편하게 하기 위해 최초 1회 실행 세팅
+    window.onload = function() {
+        calcEst('Bench');
+        calcEst('Squat');
+        calcEst('Dead');
+    };
+</script>
+
+</body>
+</html>

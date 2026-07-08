@@ -1,0 +1,19 @@
+<!-- ═══ PWA (DataForge PWA 빌더) ═══ -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#e60000">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<!-- iOS 홈 화면 추가 대응 -->
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="3대 운동">
+<!-- 서비스 워커 등록 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+<!-- ═══════════════════════════════ -->
